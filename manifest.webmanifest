@@ -1,0 +1,19 @@
+{
+  "name": "Workout Command",
+  "short_name": "Workout",
+  "description": "Professional mobile workout, nutrition, weight, and progress tracker.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfdff",
+  "theme_color": "#10233f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

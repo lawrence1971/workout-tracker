@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10233f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Workout Command</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #152033;
+      --muted: #627086;
+      --line: #dce3ed;
+      --panel: #ffffff;
+      --soft: #f4f7fb;
+      --navy: #10233f;
+      --teal: #12a59c;
+      --green: #77b843;
+      --coral: #f06d4f;
+      --amber: #f2a338;
+      --violet: #6866d9;
+      --shadow: 0 16px 42px rgba(20, 35, 58, .14);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #eef5f7 0%, #f9fbfd 42%, #ffffff 100%);
+      color: var(--ink);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    .app {
+      width: min(100%, 480px);
+      min-height: 100vh;
+      margin: 0 auto;
+      background: #fbfdff;
+      box-shadow: 0 0 0 1px rgba(16, 35, 63, .05);
+      padding-bottom: 86px;
+    }
+
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 18px 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      box-shadow: 0 10px 24px rgba(16, 35, 63, .22);
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--teal), var(--green));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 900;
+      letter-spacing: .02em;
+      flex: 0 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      color: rgba(255, 255, 255, .72);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .date-wrap {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .date-wrap input {
+      width: 100%;
+      height: 44px;
+      border: 1px solid rgba(255,255,255,.24);
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-radius: 8px;
+      padding: 0 12px;
+      color-scheme: dark;
+    }
+
+    .install {
+      display: none;
+      height: 44px;
+      border: 0;
+      border-radius: 8px;
+      color: #10233f;
+      background: #baf36b;
+      padding: 0 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    main {
+      padding: 14px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .metrics {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 22px rgba(20, 35, 58, .06);
+    }
+
+    .stat {
+      padding: 13px;
+      min-height: 92px;
+    }
+
+    .label {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .value {
+      margin: 8px 0 0;
+      font-size: 24px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .hint {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .section {
+      margin-top: 16px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 8px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #e8f5f2;
+      color: #087970;
+      white-space: nowrap;
+    }
+
+    .workout-list, .meal-list, .plan-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .exercise {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding: 12px;
+      align-items: center;
+    }
+
+    .exercise strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .exercise small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .check {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    .check.done {
+      border-color: transparent;
+      background: var(--green);
+      color: #fff;
+    }
+
+    .form-card {
+      padding: 13px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 5px;
+    }
+
+    .field span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      min-height: 43px;
+      padding: 9px 10px;
+      outline: none;
+    }
+
+    textarea { min-height: 72px; resize: vertical; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      min-height: 44px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 850;
+      padding: 0 12px;
+    }
+
+    .btn.secondary {
+      background: #e8eef6;
+      color: var(--ink);
+    }
+
+    .btn.teal { background: var(--teal); }
+    .btn.coral { background: var(--coral); }
+
+    .bars {
+      display: grid;
+      gap: 10px;
+      padding: 13px;
+    }
+
+    .bar-line {
+      display: grid;
+      gap: 6px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .track {
+      height: 10px;
+      border-radius: 999px;
+      background: #e7edf4;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: var(--teal);
+    }
+
+    .fill.protein { background: var(--green); }
+    .fill.carbs { background: var(--amber); }
+    .fill.fat { background: var(--coral); }
+
+    .history {
+      display: grid;
+      gap: 8px;
+    }
+
+    .history-item {
+      padding: 11px 12px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .history-item strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .history-item small {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .amount {
+      font-weight: 900;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: min(100%, 480px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: #d6dfeb;
+      border-top: 1px solid #cdd8e5;
+      z-index: 10;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-btn {
+      min-height: 64px;
+      border: 0;
+      background: #fff;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .nav-btn .ico {
+      width: 23px;
+      height: 23px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 12px;
+      background: #9aabbf;
+    }
+
+    .nav-btn.active {
+      color: var(--navy);
+      background: #f5fbff;
+    }
+
+    .nav-btn.active .ico {
+      background: var(--teal);
+    }
+
+    .empty {
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 82px;
+      transform: translateX(-50%) translateY(20px);
+      width: min(calc(100% - 28px), 452px);
+      background: #10233f;
+      color: #fff;
+      border-radius: 8px;
+      padding: 12px 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s ease;
+      z-index: 20;
+      box-shadow: var(--shadow);
+      font-weight: 750;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 760px) {
+      body {
+        background: #eaf1f7;
+      }
+
+      .app {
+        margin-top: 20px;
+        min-height: calc(100vh - 40px);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+
+      .bottom-nav {
+        bottom: 20px;
+        border-radius: 0 0 14px 14px;
+        overflow: hidden;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="topline">
+        <div class="brand">
+          <div class="mark">WC</div>
+          <div>
+            <h1>Workout Command</h1>
+            <p class="sub">Training, nutrition, weight, and daily progress</p>
+          </div>
+        </div>
+      </div>
+      <div class="date-wrap">
+        <input id="activeDate" type="date" aria-label="Choose date">
+        <button id="installBtn" class="install">Install</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="todayView" class="view active">
+        <div class="grid metrics">
+          <article class="card stat">
+            <p class="label">Today</p>
+            <p class="value" id="todayFocus">Push</p>
+            <p class="hint" id="todayDay">Monday</p>
+          </article>
+          <article class="card stat">
+            <p class="label">Completed</p>
+            <p class="value" id="completionValue">0%</p>
+            <p class="hint" id="completionHint">0 of 0 exercises</p>
+          </article>
+          <article class="card stat">
+            <p class="label">Latest Weight</p>
+            <p class="value" id="latestWeight">184</p>
+            <p class="hint">Goal 195 lb</p>
+          </article>
+          <article class="card stat">
+            <p class="label">Calories</p>
+            <p class="value" id="dailyCalories">0</p>
+            <p class="hint">Goal 2600</p>
+          </article>
+        </div>
+
+        <div class="section">
+          <div class="section-title">
+            <h2>Workout</h2>
+            <span class="pill" id="focusPill">Focus</span>
+          </div>
+          <div id="workoutList" class="workout-list"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">
+            <h2>Nutrition</h2>
+            <span class="pill" id="macroPill">0%</span>
+          </div>
+          <div class="card bars" id="macroBars"></div>
+        </div>
+      </section>
+
+      <section id="logView" class="view">
+        <div class="section-title">
+          <h2>Daily Activity Log</h2>
+          <span class="pill">Auto saved</span>
+        </div>
+        <form id="mealForm" class="card form-card">
+          <label class="field">
+            <span>Meal Slot</span>
+            <select id="mealSlot">
+              <option>Breakfast</option>
+              <option>Snack 1</option>
+              <option>Lunch</option>
+              <option>Snack 2</option>
+              <option>Dinner</option>
+              <option>Snack 3</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Food or Meal</span>
+            <input id="mealName" placeholder="Chicken bowl, protein shake, eggs">
+          </label>
+          <div class="row">
+            <label class="field"><span>Calories</span><input id="mealCalories" type="number" min="0" inputmode="numeric"></label>
+            <label class="field"><span>Protein</span><input id="mealProtein" type="number" min="0" inputmode="decimal"></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>Carbs</span><input id="mealCarbs" type="number" min="0" inputmode="decimal"></label>
+            <label class="field"><span>Fat</span><input id="mealFat" type="number" min="0" inputmode="decimal"></label>
+          </div>
+          <button class="btn teal" type="submit">Add Meal</button>
+        </form>
+
+        <div class="section">
+          <form id="weightForm" class="card form-card">
+            <div class="row">
+              <label class="field"><span>Weight</span><input id="weightInput" type="number" step="0.1" min="0" inputmode="decimal"></label>
+              <label class="field"><span>Mood</span><select id="moodInput"><option>Strong</option><option>Normal</option><option>Tired</option><option>Sore</option></select></label>
+            </div>
+            <label class="field"><span>Notes</span><textarea id="notesInput" placeholder="Energy, soreness, meals, wins"></textarea></label>
+            <button class="btn" type="submit">Save Daily Check-In</button>
+          </form>
+        </div>
+
+        <div class="section">
+          <div class="section-title">
+            <h2>Meals Logged</h2>
+            <button class="btn secondary" id="clearMeals" type="button">Clear</button>
+          </div>
+          <div id="mealHistory" class="history"></div>
+        </div>
+      </section>
+
+      <section id="progressView" class="view">
+        <div class="grid metrics">
+          <article class="card stat">
+            <p class="label">Weight Gain</p>
+            <p class="value" id="weightGain">0</p>
+            <p class="hint">from 182.2 lb start</p>
+          </article>
+          <article class="card stat">
+            <p class="label">To Goal</p>
+            <p class="value" id="toGoal">0</p>
+            <p class="hint">goal 195 lb</p>
+          </article>
+          <article class="card stat">
+            <p class="label">Streak</p>
+            <p class="value" id="streakValue">0</p>
+            <p class="hint">logged days</p>
+          </article>
+          <article class="card stat">
+            <p class="label">Avg Calories</p>
+            <p class="value" id="avgCalories">0</p>
+            <p class="hint">from logged meals</p>
+          </article>
+        </div>
+
+        <div class="section">
+          <div class="section-title">
+            <h2>Goal Progress</h2>
+            <span class="pill">Live</span>
+          </div>
+          <div class="card bars" id="progressBars"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">
+            <h2>Recent Activity</h2>
+            <button id="exportBtn" class="btn secondary" type="button">Export</button>
+          </div>
+          <div id="recentActivity" class="history"></div>
+        </div>
+      </section>
+
+      <section id="planView" class="view">
+        <div class="section-title">
+          <h2>Training Plan</h2>
+          <span class="pill">Starts 6/8/26</span>
+        </div>
+        <div class="card form-card">
+          <label class="field">
+            <span>Filter Focus</span>
+            <select id="focusFilter">
+              <option value="all">All</option>
+              <option>Push/Core</option>
+              <option>Legs/Core</option>
+              <option>Pull/Core</option>
+              <option>Recovery/Core</option>
+              <option>Rest/Core</option>
+            </select>
+          </label>
+        </div>
+        <div class="section">
+          <div id="planList" class="plan-list"></div>
+        </div>
+        <div class="section">
+          <div class="card form-card">
+            <button id="backupBtn" class="btn" type="button">Download Backup</button>
+            <button id="resetBtn" class="btn coral" type="button">Reset App Data</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main">
+      <button class="nav-btn active" data-view="todayView"><span class="ico">T</span><span>Today</span></button>
+      <button class="nav-btn" data-view="logView"><span class="ico">L</span><span>Log</span></button>
+      <button class="nav-btn" data-view="progressView"><span class="ico">P</span><span>Progress</span></button>
+      <button class="nav-btn" data-view="planView"><span class="ico">W</span><span>Plan</span></button>
+    </nav>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SETTINGS = {
+      startDate: "2026-06-08",
+      startingWeight: 182.2,
+      goalWeight: 195,
+      startingLatestWeight: 184,
+      goals: { calories: 2600, protein: 150, carbs: 160, fat: 85 }
+    };
+
+    const PLAN = [
+      { day: "Monday", focus: "Push/Core", exercises: [
+        ["Incline Push-ups", "3 sets x 12 reps"], ["Push-ups", "3 sets x 10 reps"],
+        ["Bench Dips", "3 sets x 10 reps"], ["Dumbbell Chest Press", "3 sets x 12 reps"],
+        ["Dumbbell Shoulder Press", "3 sets x 10 reps"], ["Sit-ups", "3 sets x 20 reps"]
+      ]},
+      { day: "Tuesday", focus: "Legs/Core", exercises: [
+        ["Squats", "4 sets x 15 reps"], ["Lunges", "3 sets x 12 each leg"],
+        ["Glute Bridges", "3 sets x 15 reps"], ["Goblet Squats", "3 sets x 12 reps"],
+        ["Leg Raises", "3 sets x 12 reps"], ["Sit-ups", "3 sets x 20 reps"]
+      ]},
+      { day: "Wednesday", focus: "Pull/Core", exercises: [
+        ["Inverted Rows", "4 sets x 8 reps"], ["Towel Rows", "3 sets x 12 reps"],
+        ["Dumbbell Rows", "3 sets x 12 each side"], ["Plank", "3 rounds x 45 seconds"],
+        ["Sit-ups", "3 sets x 20 reps"]
+      ]},
+      { day: "Thursday", focus: "Push/Core", exercises: [
+        ["Incline Push-ups", "3 sets x 12 reps"], ["Push-ups", "3 sets x 10 reps"],
+        ["Bench Dips", "3 sets x 10 reps"], ["Dumbbell Chest Press", "3 sets x 12 reps"],
+        ["Dumbbell Shoulder Press", "3 sets x 10 reps"], ["Sit-ups", "3 sets x 20 reps"]
+      ]},
+      { day: "Friday", focus: "Legs/Core", exercises: [
+        ["Squats", "4 sets x 15 reps"], ["Lunges", "3 sets x 12 each leg"],
+        ["Glute Bridges", "3 sets x 15 reps"], ["Goblet Squats", "3 sets x 12 reps"],
+        ["Leg Raises", "3 sets x 12 reps"], ["Sit-ups", "3 sets x 20 reps"]
+      ]},
+      { day: "Saturday", focus: "Recovery/Core", exercises: [
+        ["Walk or Light Cardio", "20 to 30 minutes"], ["Mobility", "10 minutes"],
+        ["Plank", "3 rounds x 30 seconds"], ["Sit-ups", "3 sets x 15 reps"]
+      ]},
+      { day: "Sunday", focus: "Rest/Core", exercises: [
+        ["Rest", "Recover and hydrate"], ["Stretching", "10 minutes optional"],
+        ["Sit-ups", "2 sets x 15 reps optional"]
+      ]}
+    ];
+
+    const KEY = "workout-command-data-v1";
+    let deferredInstallPrompt = null;
+    const $ = (id) => document.getElementById(id);
+    const todayIso = () => new Date().toISOString().slice(0, 10);
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+    const fmt = (n, digits = 0) => Number(n || 0).toFixed(digits).replace(/\.0$/, "");
+
+    const baseData = {
+      meals: {},
+      workouts: {},
+      checkins: {},
+      createdFromWorkbook: "professional_workout_tracker.xlsx"
+    };
+
+    function loadData() {
+      try {
+        return Object.assign({}, baseData, JSON.parse(localStorage.getItem(KEY) || "{}"));
+      } catch {
+        return structuredClone(baseData);
+      }
+    }
+
+    let data = loadData();
+
+    function saveData() {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    }
+
+    function toast(message) {
+      const node = $("toast");
+      node.textContent = message;
+      node.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => node.classList.remove("show"), 2200);
+    }
+
+    function getPlanForDate(dateIso) {
+      const date = new Date(dateIso + "T12:00:00");
+      const index = date.getDay() === 0 ? 6 : date.getDay() - 1;
+      return PLAN[index];
+    }
+
+    function getDayData(dateIso) {
+      return {
+        meals: data.meals[dateIso] || [],
+        workout: data.workouts[dateIso] || {},
+        checkin: data.checkins[dateIso] || {}
+      };
+    }
+
+    function sumMeals(meals) {
+      return meals.reduce((sum, meal) => ({
+        calories: sum.calories + Number(meal.calories || 0),
+        protein: sum.protein + Number(meal.protein || 0),
+        carbs: sum.carbs + Number(meal.carbs || 0),
+        fat: sum.fat + Number(meal.fat || 0)
+      }), { calories: 0, protein: 0, carbs: 0, fat: 0 });
+    }
+
+    function latestWeight() {
+      const weights = Object.entries(data.checkins)
+        .filter(([, value]) => value.weight)
+        .sort(([a], [b]) => a.localeCompare(b));
+      return weights.length ? Number(weights.at(-1)[1].weight) : SETTINGS.startingLatestWeight;
+    }
+
+    function renderBars(targetId, totals) {
+      const goals = SETTINGS.goals;
+      const config = [
+        ["Calories", totals.calories, goals.calories, ""],
+        ["Protein", totals.protein, goals.protein, "protein"],
+        ["Carbs", totals.carbs, goals.carbs, "carbs"],
+        ["Fat", totals.fat, goals.fat, "fat"]
+      ];
+      $(targetId).innerHTML = config.map(([label, value, goal, cls]) => {
+        const pct = goal ? clamp((value / goal) * 100, 0, 130) : 0;
+        return `<div class="bar-line">
+          <div class="bar-label"><span>${label}</span><span>${fmt(value)} / ${goal}</span></div>
+          <div class="track"><div class="fill ${cls}" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderToday() {
+      const dateIso = $("activeDate").value;
+      const plan = getPlanForDate(dateIso);
+      const day = getDayData(dateIso);
+      const completed = Object.values(day.workout).filter(Boolean).length;
+      const total = plan.exercises.length;
+      const totals = sumMeals(day.meals);
+      const pct = total ? Math.round((completed / total) * 100) : 0;
+      const caloriePct = Math.round((totals.calories / SETTINGS.goals.calories) * 100) || 0;
+
+      $("todayFocus").textContent = plan.focus.replace("/Core", "");
+      $("todayDay").textContent = plan.day;
+      $("completionValue").textContent = pct + "%";
+      $("completionHint").textContent = `${completed} of ${total} exercises`;
+      $("latestWeight").textContent = fmt(latestWeight(), 1);
+      $("dailyCalories").textContent = fmt(totals.calories);
+      $("focusPill").textContent = plan.focus;
+      $("macroPill").textContent = caloriePct + "% cals";
+
+      $("workoutList").innerHTML = plan.exercises.map(([name, target], idx) => {
+        const done = day.workout[idx] ? "done" : "";
+        return `<article class="card exercise">
+          <div><strong>${name}</strong><small>${target}</small></div>
+          <button class="check ${done}" data-exercise="${idx}" aria-label="Toggle ${name}">${done ? "OK" : ""}</button>
+        </article>`;
+      }).join("");
+
+      renderBars("macroBars", totals);
+    }
+
+    function renderLog() {
+      const dateIso = $("activeDate").value;
+      const day = getDayData(dateIso);
+      const checkin = day.checkin;
+      $("weightInput").value = checkin.weight || "";
+      $("moodInput").value = checkin.mood || "Strong";
+      $("notesInput").value = checkin.notes || "";
+
+      $("mealHistory").innerHTML = day.meals.length ? day.meals.map((meal, idx) => (
+        `<article class="card history-item">
+          <div><strong>${meal.slot}: ${meal.name}</strong><small>${fmt(meal.protein)}g protein, ${fmt(meal.carbs)}g carbs, ${fmt(meal.fat)}g fat</small></div>
+          <div class="amount">${fmt(meal.calories)} cal</div>
+        </article>`
+      )).join("") : `<div class="card empty">No meals logged for this date yet.</div>`;
+    }
+
+    function allLoggedDates() {
+      return Array.from(new Set([
+        ...Object.keys(data.meals),
+        ...Object.keys(data.workouts),
+        ...Object.keys(data.checkins)
+      ])).sort();
+    }
+
+    function renderProgress() {
+      const dates = allLoggedDates();
+      const weight = latestWeight();
+      const gain = weight - SETTINGS.startingWeight;
+      const toGoal = SETTINGS.goalWeight - weight;
+      const mealDays = Object.values(data.meals).filter((meals) => meals.length);
+      const avgCalories = mealDays.length
+        ? mealDays.reduce((total, meals) => total + sumMeals(meals).calories, 0) / mealDays.length
+        : 0;
+
+      $("weightGain").textContent = fmt(gain, 1);
+      $("toGoal").textContent = fmt(toGoal, 1);
+      $("streakValue").textContent = String(dates.length);
+      $("avgCalories").textContent = fmt(avgCalories);
+
+      const selectedTotals = sumMeals(getDayData($("activeDate").value).meals);
+      renderBars("progressBars", selectedTotals);
+
+      const recent = dates.slice(-10).reverse();
+      $("recentActivity").innerHTML = recent.length ? recent.map((dateIso) => {
+        const day = getDayData(dateIso);
+        const plan = getPlanForDate(dateIso);
+        const meals = sumMeals(day.meals);
+        const completed = Object.values(day.workout).filter(Boolean).length;
+        return `<article class="card history-item">
+          <div><strong>${dateIso} · ${plan.focus}</strong><small>${completed}/${plan.exercises.length} workout, ${fmt(meals.calories)} calories${day.checkin.weight ? ", " + day.checkin.weight + " lb" : ""}</small></div>
+          <div class="amount">${day.meals.length} meals</div>
+        </article>`;
+      }).join("") : `<div class="card empty">Your saved activity will appear here.</div>`;
+    }
+
+    function renderPlan() {
+      const filter = $("focusFilter").value;
+      const days = PLAN.filter((item) => filter === "all" || item.focus === filter);
+      $("planList").innerHTML = days.map((item) => (
+        `<article class="card form-card">
+          <div class="section-title"><h2>${item.day}</h2><span class="pill">${item.focus}</span></div>
+          ${item.exercises.map(([name, target]) => `<div class="exercise" style="padding:8px 0;border-top:1px solid #edf1f6;"><div><strong>${name}</strong><small>${target}</small></div></div>`).join("")}
+        </article>`
+      )).join("");
+    }
+
+    function renderAll() {
+      renderToday();
+      renderLog();
+      renderProgress();
+      renderPlan();
+    }
+
+    function setView(viewId) {
+      document.querySelectorAll(".view").forEach((view) => view.classList.toggle("active", view.id === viewId));
+      document.querySelectorAll(".nav-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.view === viewId));
+      renderAll();
+    }
+
+    document.addEventListener("click", (event) => {
+      const nav = event.target.closest(".nav-btn");
+      if (nav) setView(nav.dataset.view);
+
+      const exercise = event.target.closest("[data-exercise]");
+      if (exercise) {
+        const dateIso = $("activeDate").value;
+        data.workouts[dateIso] ||= {};
+        const key = exercise.dataset.exercise;
+        data.workouts[dateIso][key] = !data.workouts[dateIso][key];
+        saveData();
+        renderAll();
+      }
+    });
+
+    $("mealForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const dateIso = $("activeDate").value;
+      const name = $("mealName").value.trim();
+      if (!name) return toast("Add a meal name first.");
+      data.meals[dateIso] ||= [];
+      data.meals[dateIso].push({
+        slot: $("mealSlot").value,
+        name,
+        calories: Number($("mealCalories").value || 0),
+        protein: Number($("mealProtein").value || 0),
+        carbs: Number($("mealCarbs").value || 0),
+        fat: Number($("mealFat").value || 0),
+        savedAt: new Date().toISOString()
+      });
+      event.target.reset();
+      saveData();
+      renderAll();
+      toast("Meal added to today's log.");
+    });
+
+    $("weightForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const dateIso = $("activeDate").value;
+      data.checkins[dateIso] = {
+        weight: $("weightInput").value,
+        mood: $("moodInput").value,
+        notes: $("notesInput").value.trim(),
+        savedAt: new Date().toISOString()
+      };
+      saveData();
+      renderAll();
+      toast("Daily check-in saved.");
+    });
+
+    $("clearMeals").addEventListener("click", () => {
+      const dateIso = $("activeDate").value;
+      data.meals[dateIso] = [];
+      saveData();
+      renderAll();
+      toast("Meals cleared for this date.");
+    });
+
+    $("activeDate").addEventListener("change", renderAll);
+    $("focusFilter").addEventListener("change", renderPlan);
+
+    function downloadJson(filename, payload) {
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    $("exportBtn").addEventListener("click", () => downloadJson("workout-command-export.json", data));
+    $("backupBtn").addEventListener("click", () => downloadJson("workout-command-backup.json", data));
+    $("resetBtn").addEventListener("click", () => {
+      if (!confirm("Reset all saved app data on this phone?")) return;
+      data = structuredClone(baseData);
+      saveData();
+      renderAll();
+      toast("App data reset.");
+    });
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      $("installBtn").style.display = "inline-block";
+    });
+
+    $("installBtn").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      $("installBtn").style.display = "none";
+    });
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("./sw.js");
+    }
+
+    $("activeDate").value = todayIso();
+    renderAll();
+  </script>
+</body>
+</html>
